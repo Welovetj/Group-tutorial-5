@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <title>Favorite Books SPA</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-    #book-list { list-style: none; padding: 0; }
-    #book-list li { border: 1px solid #ccc; border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; }
-    #book-list li strong { display: block; font-size: 1.1em; }
-    #book-list li span { color: #555; font-size: 0.95em; }
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .hidden { display: none; }
+    .nav { margin-bottom: 12px; }
+    .nav button { margin-right: 8px; }
+    #book-list { padding-left: 20px; }
+    #book-list li { margin-bottom: 6px; }
+    form label { display: block; margin: 8px 0 4px; }
+    form input { width: 260px; max-width: 100%; }
+    form button { margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -18,12 +22,28 @@
 <!--Write html code here- no php for this tutorial-->
 
    <!-- Navigation buttons -->
+   <div class="nav">
+     <button id="btn-show-list" type="button">Book List</button>
+     <button id="btn-show-add" type="button">Add Book</button>
+   </div>
+
    <!-- View 1: Book List -->
    <div id="view-booklist">
      <ul id="book-list"></ul>
    </div>
 
     <!-- View 2: Add Book -->
+    <div id="view-addbook" class="hidden">
+      <form id="add-book-form">
+        <label for="title">Title</label>
+        <input id="title" type="text" required>
+
+        <label for="author">Author</label>
+        <input id="author" type="text" required>
+
+        <button type="submit">Add</button>
+      </form>
+    </div>
 
 
 <script>
@@ -33,22 +53,61 @@ const jsonString = '[{"title":"1984","author":"George Orwell"},{"title":"To Kill
 // Convert JSON string to JavaScript object
 const books = JSON.parse(jsonString);
 
-// Display books using DOM manipulation
+// DOM references
 const bookList = document.getElementById("book-list");
+const viewBookList = document.getElementById("view-booklist");
+const viewAddBook = document.getElementById("view-addbook");
+const btnShowList = document.getElementById("btn-show-list");
+const btnShowAdd = document.getElementById("btn-show-add");
+const addBookForm = document.getElementById("add-book-form");
+const titleInput = document.getElementById("title");
+const authorInput = document.getElementById("author");
 
-books.forEach(function(book) {
-  const li = document.createElement("li");
+function renderBooks() {
+  bookList.innerHTML = "";
 
-  const title = document.createElement("strong");
-  title.textContent = book.title;
+  books.forEach(function(book) {
+    const li = document.createElement("li");
+    li.textContent = book.title + " by " + book.author;
+    bookList.appendChild(li);
+  });
+}
 
-  const author = document.createElement("span");
-  author.textContent = "by " + book.author;
+function showView(viewName) {
+  if (viewName === "list") {
+    viewBookList.classList.remove("hidden");
+    viewAddBook.classList.add("hidden");
+  } else {
+    viewBookList.classList.add("hidden");
+    viewAddBook.classList.remove("hidden");
+  }
+}
 
-  li.appendChild(title);
-  li.appendChild(author);
-  bookList.appendChild(li);
+btnShowList.addEventListener("click", function() {
+  showView("list");
 });
+
+btnShowAdd.addEventListener("click", function() {
+  showView("add");
+});
+
+addBookForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const title = titleInput.value.trim();
+  const author = authorInput.value.trim();
+
+  if (!title || !author) {
+    return;
+  }
+
+  books.push({ title: title, author: author });
+  renderBooks();
+  addBookForm.reset();
+  showView("list");
+});
+
+renderBooks();
 </script>
 
 </body>
