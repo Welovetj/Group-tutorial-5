@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Favorite Books SPA</title>
@@ -47,11 +47,9 @@
 
 
 <script>
-// JSON data (stored as a string)
-const jsonString = '[{"title":"1984","author":"George Orwell"},{"title":"To Kill a Mockingbird","author":"Harper Lee"},{"title":"The Great Gatsby","author":"F. Scott Fitzgerald"},{"title":"Pride and Prejudice","author":"Jane Austen"},{"title":"The Hobbit","author":"J.R.R. Tolkien"}]';
-
-// Convert JSON string to JavaScript object
-const books = JSON.parse(jsonString);
+const initialJsonString = '[{"title":"1984","author":"George Orwell"},{"title":"To Kill a Mockingbird","author":"Harper Lee"},{"title":"The Great Gatsby","author":"F. Scott Fitzgerald"},{"title":"Pride and Prejudice","author":"Jane Austen"},{"title":"The Hobbit","author":"J.R.R. Tolkien"}]';
+let jsonString = initialJsonString;
+let books = JSON.parse(jsonString);
 
 // DOM references
 const bookList = document.getElementById("book-list");
@@ -66,9 +64,23 @@ const authorInput = document.getElementById("author");
 function renderBooks() {
   bookList.innerHTML = "";
 
-  books.forEach(function(book) {
+  books.forEach(function(book, index) {
     const li = document.createElement("li");
-    li.textContent = book.title + " by " + book.author;
+
+    const text = document.createElement("span");
+    text.textContent = book.title + " by " + book.author + " ";
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", function() {
+      books.splice(index, 1);
+      jsonString = JSON.stringify(books);
+      renderBooks();
+    });
+
+    li.appendChild(text);
+    li.appendChild(deleteBtn);
     bookList.appendChild(li);
   });
 }
@@ -102,12 +114,31 @@ addBookForm.addEventListener("submit", function(event) {
   }
 
   books.push({ title: title, author: author });
+  jsonString = JSON.stringify(books);
   renderBooks();
   addBookForm.reset();
   showView("list");
 });
 
-renderBooks();
+fetch("data.json")
+  .then(function(response) {
+    if (!response.ok) {
+      throw new Error("Could not load data.json");
+    }
+
+    return response.json();
+  })
+  .then(function(data) {
+    if (Array.isArray(data)) {
+      books = data;
+      jsonString = JSON.stringify(books);
+      renderBooks();
+    }
+  })
+  .catch(function() {
+    // Fallback keeps the page working when data.json cannot be fetched.
+    renderBooks();
+  });
 </script>
 
 </body>
